@@ -14,5 +14,6 @@ def is_notified(user):
     return settings.get("notifications", False)
 
 
-for user in (user_a, user_b, user_c):
-    print(f"{user['username']}: {is_notified(user)}")
+if __name__ == "__main__":
+    for user in (user_a, user_b, user_c):
+        print(f"{user['username']}: {is_notified(user)}")
