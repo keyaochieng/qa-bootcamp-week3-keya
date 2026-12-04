@@ -19,6 +19,18 @@ This is your starting point for Week 3. Create your own copy with **Use this tem
 - `python_basics/` contains short examples of dictionaries, functions, and conditionals.
 - `src/profile_validator.py` safely reads notification settings when either `settings` or `notifications` is missing. Run it with `python3 src/profile_validator.py`.
 
+## Day 13 pytest
+
+Run the tests from the repository root with `pytest`. The test files cover:
+
+- `tests/test_pytest_basics.py`: simple assertions and pytest discovery.
+- `tests/test_profile_validator.py`: parametrized checks for notification settings.
+- `tests/test_api.py`: Toolshop products response status, total, and first-product fields.
+- `tests/test_cart.py`: adding a product and rejecting a missing quantity, using a cart fixture that deletes its cart after each test.
+- `tests/test_shop_data.py`: database rules for valid order customers and unique customer emails, using a read-only SQLite fixture.
+
+The two shop-data tests are expected to fail while the database contains the known orphan orders and duplicate email groups. The missing-quantity API check currently receives `404` where the task expects `422`; this is recorded as an API behavior to investigate.
+
 ## You need
 
 Python 3.9 or newer. Check with `python3 --version` (on Windows: `python --version`).
