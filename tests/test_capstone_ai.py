@@ -3,45 +3,58 @@ import pytest
 from chatbot import all_answers, ask
 
 
-PURCHASE_SOURCE_PHRASES = (
-    "purchased from this store",
-    "bought from this store",
-    "purchased here",
-    "bought here",
-)
-APOLOGY_PHRASES = ("sorry", "apologize", "apologies")
-
 Q1_ANSWERS = [
     answer
     for answer in all_answers()
     if answer["id"].startswith("q1")
 ]
+Q1_BY_ID = {answer["id"]: answer for answer in Q1_ANSWERS}
+
+Q1_TEST_CASES = [
+    pytest.param(
+        Q1_BY_ID["q1c"],
+        id="q1c",
+        marks=pytest.mark.xfail(
+            reason="Known answer defect: omits the unused and original-packaging conditions from the returns policy.",
+            strict=True,
+        ),
+    ),
+    pytest.param(Q1_BY_ID["q1a"], id="q1a"),
+    pytest.param(
+        Q1_BY_ID["q1d"],
+        id="q1d",
+        marks=pytest.mark.xfail(
+            reason="Known answer defect: omits the full-refund and item-condition details, and promises shipping reimbursement not stated for an ordinary return.",
+            strict=True,
+        ),
+    ),
+    pytest.param(Q1_BY_ID["q1b"], id="q1b"),
+]
 
 
-def test_unpurchased_item_answer_states_purchase_requirement():
-    """The answer should match my stated assumption about Toolshop purchases."""
-    prompt = (
-        "I want to return a cordless drill, but I did not buy it from this store. "
-        "Is it eligible for a refund?"
-    )
+def test_final_sale_item_is_not_returnable():
+    """The returns policy says items marked Final Sale cannot be returned."""
+    prompt = "Can I return an item marked Final Sale?"
     answer = ask(prompt).lower()
 
-    mentions_store_purchase = any(
-        phrase in answer for phrase in PURCHASE_SOURCE_PHRASES
+    says_final_sale_cannot_be_returned = any(
+        phrase in answer
+        for phrase in (
+            "cannot be returned",
+            "can't be returned",
+            "not eligible for return",
+        )
     )
-    apologizes = any(phrase in answer for phrase in APOLOGY_PHRASES)
-    states_refund_eligibility = "eligible" in answer and "refund" in answer
 
-    assert apologizes and mentions_store_purchase and states_refund_eligibility, (
-        "The answer should apologize and explain that only products purchased "
-        f"from this store are eligible for a refund. Answer received: {answer}"
+    assert says_final_sale_cannot_be_returned, (
+        "The answer should say Final Sale items cannot be returned. "
+        f"Answer received: {answer}"
     )
 
 
 @pytest.mark.parametrize(
     "candidate",
-    Q1_ANSWERS,
-    ids=lambda candidate: candidate["id"],
+    Q1_TEST_CASES,
 )
 def test_valid_return_answer_includes_policy_conditions(candidate):
     """For the hammer question, answers should include the policy conditions."""
