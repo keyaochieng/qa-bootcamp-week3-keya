@@ -11,6 +11,7 @@ This is your starting point for Week 3. Create your own copy with **Use this tem
 | `python_basics/` | Your Python practice scripts go here. |
 | `src/` | Code you will test: `chatbot/` (a returns-policy chatbot) and `agent/` (a customer-support agent). Treat both as black boxes: test them through their functions and don't read their code. |
 | `tests/` | Your pytest tests. `test_setup.py` checks your environment is ready. |
+| `experiments/` | Exploratory checks that are not part of the capstone test suite. |
 
 ## Day 12 practice
 
@@ -19,17 +20,44 @@ This is your starting point for Week 3. Create your own copy with **Use this tem
 - `python_basics/` contains short examples of dictionaries, functions, and conditionals.
 - `src/profile_validator.py` safely reads notification settings when either `settings` or `notifications` is missing. Run it with `python3 src/profile_validator.py`.
 
-## Day 13 pytest
+## Running the test suite
 
-Run the tests from the repository root with `pytest`. The test files cover:
+Activate the virtual environment, then run the full suite from the repository root:
 
-- `tests/test_pytest_basics.py`: simple assertions and pytest discovery.
-- `tests/test_profile_validator.py`: parametrized checks for notification settings.
+```bash
+python -m pytest -rx
+```
+
+The `-rx` option prints the reasons for tests marked as expected failures. The suite's Day 15 local run had 15 passing tests and 9 expected failures.
+
+### Test-file coverage
+
+- `tests/test_pytest_basics.py`: basic assertions and parametrized tests.
+- `tests/test_profile_validator.py`: notification behavior when profile settings are present, missing, or `None`.
 - `tests/test_api.py`: Toolshop products response status, total, and first-product fields.
 - `tests/test_cart.py`: adding a product and rejecting a missing quantity, using a cart fixture that deletes its cart after each test.
-- `tests/test_shop_data.py`: database rules for valid order customers and unique customer emails, using a read-only SQLite fixture.
+- `tests/test_shop_data.py`: read-only checks for order customers and unique customer emails.
+- `tests/test_capstone_ai.py`: returns chatbot behavior for Final Sale items and the policy conditions in the stored hammer-return answers.
+- `tests/test_capstone_db.py`: four read-only data-integrity rules for order totals, order customers, and customer emails.
+- `tests/test_setup.py`: confirms the Python environment meets the minimum version.
+- `experiments/unpurchased_item_experiment.py`: exploratory prompt about returning an item bought elsewhere; it is outside pytest's `tests/` discovery path because the policy does not define the expected result.
 
-The two shop-data tests are expected to fail while the database contains the known orphan orders and duplicate email groups. The missing-quantity API check currently receives `404` where the task expects `422`; this is recorded as an API behavior to investigate.
+### Expected failures
+
+Known defects are marked with `pytest.mark.xfail(..., strict=True)` so they remain visible without appearing as unexpected failures:
+
+- `tests/test_capstone_ai.py` cases `q1c` and `q1d`: saved answers omit required return-policy details.
+- `tests/test_capstone_db.py::test_orders_have_positive_total`: orders 11 and 36 have zero totals.
+- `tests/test_capstone_db.py::test_order_totals_match_line_items`: order 57's total is 10.00 higher than its item rows under the rule being checked.
+- `tests/test_capstone_db.py::test_every_order_belongs_to_existing_customer` and `tests/test_shop_data.py::test_every_order_has_a_customer`: orders 1, 24, and 48 reference missing customers.
+- `tests/test_capstone_db.py::test_customer_emails_are_unique` and `tests/test_shop_data.py::test_customer_emails_are_unique`: duplicate customer email addresses were found.
+- `tests/test_cart.py::test_missing_quantity_is_rejected`: a valid cart was confirmed, but a request without `quantity` returned 404 instead of the expected 422.
+
+With `strict=True`, pytest treats a marked test that unexpectedly passes as a failure (XPASS). This is useful because it alerts us to check whether the known defect has been fixed and whether the xfail marker should be removed.
+
+### Continuous integration
+
+`.github/workflows/tests.yml` runs pytest on GitHub Actions after each push, using Python 3.12. The first Day 15 CI run timed out while connecting to the external Toolshop API; the local run passed those API tests. This was diagnosed as an environment/network issue, not a confirmed product defect.
 
 ## You need
 
@@ -63,13 +91,9 @@ Install the packages:
 pip install -r requirements.txt
 ```
 
-## Run the tests
+## Importing application code in tests
 
-```bash
-pytest
-```
-
-You should see `1 passed`. Because `pytest.ini` puts `src` on the path, your tests can import the code directly:
+Because `pytest.ini` puts `src` on the Python path, tests can import the code directly:
 
 ```python
 from chatbot import ask, all_answers
