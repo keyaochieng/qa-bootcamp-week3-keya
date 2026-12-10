@@ -99,3 +99,10 @@ Because `pytest.ini` puts `src` on the Python path, tests can import the code di
 from chatbot import ask, all_answers
 from agent import run_agent
 ```
+
+## Running the tests
+
+Run the regression tests with:
+
+```bash
+pytest
