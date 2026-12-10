@@ -1,4 +1,5 @@
 import pytest
+import sqlite3
 
 
 @pytest.mark.xfail(
@@ -80,3 +81,26 @@ def test_customer_emails_are_unique(db):
     ).fetchall()
 
     assert rows == [], f"Duplicate customer email addresses: {rows}"
+
+def test_positive_total_rule_detects_a_planted_bad_row():
+    demo_db = sqlite3.connect(":memory:")
+    try:
+        demo_db.execute(
+            "CREATE TABLE orders (id INTEGER PRIMARY KEY, total REAL)"
+        )
+        demo_db.executemany(
+            "INSERT INTO orders (id, total) VALUES (?, ?)",
+            [(1, 25.0), (2, 0.0)],
+        )
+
+        bad_orders = demo_db.execute(
+            """
+            SELECT id, total
+            FROM orders
+            WHERE total IS NULL OR total <= 0
+            """
+        ).fetchall()
+    finally:
+        demo_db.close()
+
+    assert bad_orders == [(2, 0.0)]

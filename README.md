@@ -28,7 +28,7 @@ Activate the virtual environment, then run the full suite from the repository ro
 python -m pytest -rx
 ```
 
-The `-rx` option prints the reasons for tests marked as expected failures. The suite's Day 15 local run had 15 passing tests and 9 expected failures.
+The `-rx` option prints the reasons for tests marked as expected failures. The suite's Day 15 local run had 16 passing tests and 9 expected failures.
 
 ### Test-file coverage
 
