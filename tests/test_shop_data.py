@@ -8,7 +8,8 @@ def test_every_order_has_a_customer(db):
         """
     ).fetchall()
 
-    assert rows == []
+    assert rows == [], f"Found {len(rows)} violating rows: {rows}"
+
 
 
 def test_customer_emails_are_unique(db):
@@ -21,4 +22,5 @@ def test_customer_emails_are_unique(db):
         """
     ).fetchall()
 
-    assert rows == []
+    assert rows == [], f"Found {len(rows)} violating rows: {rows}"
+
