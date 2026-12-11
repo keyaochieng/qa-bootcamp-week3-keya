@@ -8,16 +8,17 @@
 | Brian has no `settings` key. | It returns `False`. |
 | Chebet has `settings` but no `notifications` key. | It returns `False`. |
 | My extra case: settings is present but set to `None`. | It handles the missing/invalid value and returns `False`. |
+| Dina2 has notifications explicitly set to `false`. | It returns `False`. |
 
 ## Validator test runs
 
-- The four separate tests passed: **4 passed**.
-- I deliberately changed Brian's expected value to `True`. `test_missing_settings_default_to_not_notified` failed on line 11 because the function returned `False` while the test expected `True`. This was a **test problem**: I had changed the expected value incorrectly. I restored it and the final parametrized version passed: **4 passed**.
-- The pytest basics code-along passed: **4 passed** by itself. Together with the validator tests, the run showed **8 passed**.
+- The original four-case validator run passed: **4 passed**. I added the fifth notifications-off case after receiving feedback; I will record its result from a fresh run.
+- I deliberately changed Brian's expected value to `True`. The `[settings-missing]` row failed at line 17 with `assert False is True`. This was a **test problem**: I had changed the expected value incorrectly. I restored it, and the original four-case parametrized version passed: **4 passed**.
+- The pytest basics code-along passed: **4 passed** by itself. Together with the original four-case validator suite, that run showed **8 passed**.
 
 ## Toolshop products API
 
-- The small request script printed status **200** and `total` **50**.
+- The small request script printed status **200** and **Total products: 50**.
 - `tests/test_api.py` checks for status 200, a numeric `total` greater than zero, and a non-empty name plus numeric price on the first product. Both tests passed: **2 passed**.
 - Requests use `timeout=10`.
 
@@ -44,23 +45,24 @@ These are not connection failures: pytest opened `data/shop.db` and ran the quer
 
 ## Full run
 
-`python -m pytest -q` reported **12 passed, 3 failed**. The failures are the missing-quantity API result (404 instead of the required 422) and the two data rules above. Product API tests and cart creation/add/read-back passed, so the API was reachable during the run.
+My original `python -m pytest -q` run reported **12 passed, 3 failed**. The failures were the missing-quantity API result (404 instead of the required 422) and the two data rules above. Product API tests and cart creation/add/read-back passed, so the API was reachable during that run. I will attach a fresh full run after adding the fifth validator case.
 
 ## Screenshot checklist
 
 - [ ] Pytest basics run showing at least one passing test.
 - [ ] Validator deliberate-failure run, with the failed test, line, expected value and actual value visible.
 - [ ] Validator passing run after restoring the expected value.
+- [ ] Fresh five-case validator run: `./.venv/bin/python -m pytest -v tests/test_profile_validator.py`.
 - [ ] Products request output showing status 200 and total 50.
 - [ ] Passing products API tests.
 - [ ] Cart add/read-back passing run.
-- [ ] Terminal showing the deliberately failing cart test, followed by the GET result 404 for its cart id.
+- [ ] To reproduce the cleanup evidence, temporarily change the successful cart-add assertion from `200` to `201`, then run `./.venv/bin/python -m pytest -v -s tests/test_cart.py -k test_adding_a_product_works`. Capture the failure showing expected `201`, actual `200`, and the printed cart ID. Restore the assertion to `200`. Set `cart_id` to the ID printed by that run, then run `curl -i "https://api.practicesoftwaretesting.com/carts/$cart_id"`; capture the `404` response as a second screenshot.
 - [ ] Full data-test run showing both failures, plus this page's classification table.
-- [ ] Full pytest run, with its 12 passed / 3 failed summary.
+- [ ] Fresh full run: `./.venv/bin/python -m pytest -v -rx`; capture the complete summary and attach it here.
 
 ## Pull request
 
-Add the PR link here after opening it: **[PR link pending]**.
+Add the Day 13 pull request link here after confirming which PR contains these changes: **[PR link pending]**.
 
 ## QA thinking line
 

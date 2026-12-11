@@ -22,21 +22,22 @@ This is your starting point for Week 3. Create your own copy with **Use this tem
 
 ## Running the test suite
 
-Activate the virtual environment, then run the full suite from the repository root:
+Activate the virtual environment, then run the full suite from the repository root (`pytest -v` or `python -m pytest -rx`):
 
 ```bash
 python -m pytest -rx
 ```
 
-The `-rx` option prints the reasons for tests marked as expected failures. The suite's Day 15 local run had 15 passing tests and 9 expected failures.
+The `-rx` option prints the reasons for tests marked as expected failures.
 
 ### Test-file coverage
 
+- `tests/conftest.py`: shared `cart` (API setup and `DELETE /carts/{id}` cleanup in `finally`) and read-only `db` (`data/shop.db`) fixtures.
 - `tests/test_pytest_basics.py`: basic assertions and parametrized tests.
-- `tests/test_profile_validator.py`: notification behavior when profile settings are present, missing, or `None`.
-- `tests/test_api.py`: Toolshop products response status, total, and first-product fields.
-- `tests/test_cart.py`: adding a product and rejecting a missing quantity, using a cart fixture that deletes its cart after each test.
-- `tests/test_shop_data.py`: read-only checks for order customers and unique customer emails.
+- `tests/test_profile_validator.py`: parametrized notification behavior when profile settings are present, missing, `None`, or explicitly `False` (`notifications-off`).
+- `tests/test_api.py`: Toolshop `GET /products` response status, positive `total`, and first-product `name` and `price`.
+- `tests/test_cart.py`: adding a product and reading it back, plus rejecting a missing `quantity` using the `cart` fixture.
+- `tests/test_shop_data.py`: read-only checks for valid order customers and unique customer emails.
 - `tests/test_capstone_ai.py`: returns chatbot behavior for Final Sale items and the policy conditions in the stored hammer-return answers.
 - `tests/test_capstone_db.py`: four read-only data-integrity rules for order totals, order customers, and customer emails.
 - `tests/test_setup.py`: confirms the Python environment meets the minimum version.
@@ -49,8 +50,8 @@ Known defects are marked with `pytest.mark.xfail(..., strict=True)` so they rema
 - `tests/test_capstone_ai.py` cases `q1c` and `q1d`: saved answers omit required return-policy details.
 - `tests/test_capstone_db.py::test_orders_have_positive_total`: orders 11 and 36 have zero totals.
 - `tests/test_capstone_db.py::test_order_totals_match_line_items`: order 57's total is 10.00 higher than its item rows under the rule being checked.
-- `tests/test_capstone_db.py::test_every_order_belongs_to_existing_customer` and `tests/test_shop_data.py::test_every_order_has_a_customer`: orders 1, 24, and 48 reference missing customers.
-- `tests/test_capstone_db.py::test_customer_emails_are_unique` and `tests/test_shop_data.py::test_customer_emails_are_unique`: duplicate customer email addresses were found.
+- `tests/test_capstone_db.py::test_every_order_belongs_to_existing_customer` and `tests/test_shop_data.py::test_every_order_has_a_customer`: orders 1, 24, and 48 reference missing customers `(9003, 9002, 9001)`.
+- `tests/test_capstone_db.py::test_customer_emails_are_unique` and `tests/test_shop_data.py::test_customer_emails_are_unique`: 2 duplicate customer email groups (`faraji.bello@example.com`, `neema.achola@example.com`) were found.
 - `tests/test_cart.py::test_missing_quantity_is_rejected`: a valid cart was confirmed, but a request without `quantity` returned 404 instead of the expected 422.
 
 With `strict=True`, pytest treats a marked test that unexpectedly passes as a failure (XPASS). This is useful because it alerts us to check whether the known defect has been fixed and whether the xfail marker should be removed.

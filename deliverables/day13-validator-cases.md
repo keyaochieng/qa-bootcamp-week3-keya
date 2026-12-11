@@ -8,4 +8,5 @@ Before writing the tests, I listed these cases in plain English:
 | Brian has no `settings` key. | `is_notified` returns `False`. |
 | Chebet has `settings` but no `notifications` key. | `is_notified` returns `False`. |
 | My extra case: a profile has `settings` set to `None`. | `is_notified` handles the missing/invalid settings value and returns `False`. |
+| Dina2 has notifications explicitly set to `false`. | `is_notified` returns `False`. |
 
